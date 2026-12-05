@@ -12,6 +12,13 @@
 
 공식 문서: [6000.3.19f1](https://unity.com/releases/editor/whats-new/6000.3.19f1) · [Android 환경 설정](https://docs.unity.com/ko-kr/engine/6000.0/manual/platform-specific/android/getting-started/sdksetup).
 
+## Unity Build Automation에서 APK 생성
+
+1. Unity Dashboard의 Build Automation에서 GitHub 저장소와 `main` 브랜치를 연결합니다. 프로젝트 하위 폴더는 비워 둡니다.
+2. Android 빌드 대상에서 Unity `6000.3.19f1`을 선택하고 Bundle ID에 `kr.firstshrine.unity`를 입력합니다. 설치 테스트용 서명은 **Auto-generated debug keystore**를 선택합니다.
+3. Advanced Settings에서 **Build app bundles (.aab) instead of an APK**를 끄고 **Pre-export method**에 `FirstShrine.ShrineBuild.PrepareCloudAndroid`를 입력합니다.
+4. 빌드를 실행하고 Build History에서 성공한 빌드의 APK 또는 APK가 들어 있는 아티팩트를 다운로드합니다.
+
 ## 게임과 콘텐츠
 - 오늘: 한국 시간 기준 주제 선택 → 달·등불·연꽃 중 한 장 열기 → 효과음·풀이·오늘 할 일 → 하루 첫 패에 등불 기록. 10개 주제, 120편.
 - 사주: 생년월일 8자리 입력 → 일주 비교 → 60개 일주 본문과 관련 일간 40편. 양력은 1900~2050을 파싱하되 미래 출생일은 차단합니다. 음력은 테스트 자료가 있는 2025~2026년만 제공하고 윤달을 선택합니다. 년주·월주·시주·출생시각 경계는 구현하지 않았습니다. 해당 역법 표본은 검산용이며 출시 전 별도 역법 대조가 필요합니다.

@@ -1,0 +1,23 @@
+﻿source_id,source_title,url,use,rights_notes,consulted_date
+S01,한국학중앙연구원 · 사주,https://encykorea.aks.ac.kr/Article/E0025957,"네 기둥·여덟 글자, 일간과 전통 해석 틀",개념을 요약. 원문·이미지 미동봉,2026-12-05
+S02,한국학중앙연구원 · 간지,https://encykorea.aks.ac.kr/Article/E0000598,"10간·12지, 60간지 순서",명칭·순서라는 사실에 한함,2026-12-05
+S03,한국학중앙연구원 · 음양오행설,https://encykorea.aks.ac.kr/Article/E0043032,전통 음양과 오행의 배경,현대 성격·건강 평가로 전용하지 않음,2026-12-05
+S04,한국학중앙연구원 · 토정비결,https://encykorea.aks.ac.kr/Article/E0059207,연초 신수에 쓰인 전통 책의 성격과 저자 전승,서지·개념. 현대 번역문 미수록,2026-12-05
+S05,한국학중앙연구원 · 관상,https://encykorea.aks.ac.kr/Article/E0004873,삼정·오관·십이궁·상법의 역사,역사 설명. 현대 얼굴 판정 아님,2026-12-05
+S06,한국학중앙연구원 · 얼굴,https://encykorea.aks.ac.kr/Article/E0036194,"얼굴 인식 문화, 지역·시대·문헌 맥락",옛 외모 위계는 비판적 전시 맥락만,2026-12-05
+S07,한국학중앙연구원 · 신수점,https://encykorea.aks.ac.kr/Article/E0033130,연초에 한 해의 신수를 보던 민속 배경,오늘의 운 원고는 신수점 원문이 아닌 창작,2026-12-05
+S08,한국학중앙연구원 · 내림굿,https://encykorea.aks.ac.kr/Article/E0012433,전통 무속 의례와 서사의 구분,실제 의례의 효험·건강 판정 주장 금지,2026-12-05
+S09,국립민속박물관 · 세시풍속,https://folkency.nfm.go.kr/topic/detail/6611,동지 팥죽과 계절 풍속,풍속은 지역·시대 차이가 있으며 원문·사진 재배포 없음,2026-12-05
+S10,한국천문연구원 · 음양력 API,https://www.data.go.kr/data/15012679/openapi.do,양력↔음력·윤달·일진 조회 계약,"인증키·호출 조건 확인은 별도, 이번에 미연동",2026-12-05
+S11,한국천문연구원 · 특일 API,https://www.data.go.kr/data/15012690/openapi.do,절기 날짜 조회 후보,날짜를 정밀 절입 시각으로 대체 금지,2026-12-05
+S12,한국천문연구원 · 2026년 12월 월별음양력,https://astro.kasi.re.kr/kor/life/pageView/5?search_year=2026&search_month=12,31일 일진 및 음양력 QA,월간지가 명리 월주라는 가정 금지,2026-12-05
+S13,한국천문연구원 · 2025 달력자료,https://astro.kasi.re.kr/kor/life/post/calendarData?year=2025,윤6월과 음력 월 경계 QA,원본이 비공식이라고 안내; 개발 검산 전용,2026-12-05
+S14,한국천문연구원 · 2026 달력자료,https://astro.kasi.re.kr/kor/life/post/calendarData?year=2026,절기 시분 및 월 시작 QA,원본이 비공식이라고 안내; 운영 계산 금지,2026-12-05
+S15,한국천문연구원 · 월력요항,https://astro.kasi.re.kr/kor/life/post/almanac?search_year=2027,공식 연도별 달력 발표 확인 포털,공식 공고와 정밀 시각 데이터 권리·의미 별도 검증,2026-12-05
+S16,국회도서관 · 마의상법 서지,https://dl.nanet.go.kr/SearchDetailView.do?cn=MONO1201033478,현대 간행본 존재 확인,현대 번역·주해는 앱에 복제하지 않음,2026-12-05
+S17,공유마당 · 마의상법 책 1·2,https://gongu.copyright.or.kr/gongu/wrt/wrt/view.do?menuNo=200023&wrtSn=9086064,고전 소장 자료 후보,참고 링크만. 항목별 이용조건과 출처 표시를 별도 검토,2026-12-05
+S18,국가법령정보센터 · 개인정보 보호법 시행령,https://www.law.go.kr/lsInfoP.do?lsiSeq=289537,기술적으로 생성된 식별 목적 정보의 규정 점검,얼굴 사진을 수집하지 않는 설계. 출시 직전 재확인,2026-12-05
+S19,Android Developers · TextToSpeech,https://developer.android.com/reference/android/speech/tts/TextToSpeech,장치 기반 낭독 참고,기기 한국어 음성 존재나 품질을 보장하지 않음,2026-12-05
+S20,Android Developers · Voice,https://developer.android.com/reference/android/speech/tts/Voice,온디바이스 음성 선택 참고,오프라인 음성 검수와 실제 파일 별도,2026-12-05
+S21,한국천문연구원 · 2027 달력자료,https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027,절기 표기의 시분 대조 샘플,원본이 비공식이라고 안내; 운영 계산 금지,2026-12-05
+S22,우주항공청 · 2027 월력요항 공고,https://www.kasa.go.kr/bbs/BBSMSTR_000000000018/view.do?nttId=B000000003234Li6nD2,우주항공청 공고 2026-0078호 확인,공식 공고의 존재 확인; 시각 QA 표본과 분리,2026-12-05
