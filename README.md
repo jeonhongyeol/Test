@@ -1,4 +1,4 @@
-# 첫신당: 달빛 신당 0.2.2 — Unity 프로젝트
+# 첫신당: 달빛 신당 0.3.0 — Unity 프로젝트
 
 무료 2D Unity uGUI 게임형 사주 앱입니다. HTML·WebView·이전 Android 래퍼는 사용하지 않습니다. 300쪽 자료집의 앱용 콘텐츠 280편이 이미 들어 있습니다. 결제·광고·로그인·카메라가 없습니다.
 
@@ -6,7 +6,7 @@
 1. Unity Hub에서 Unity **6000.3.19f1**과 **Android Build Support / Android SDK & NDK Tools / OpenJDK**를 설치하고 사용 가능한 Unity 라이선스를 활성화합니다.
 2. ZIP을 PC에서 풀고 `Assets`·`Packages`·`ProjectSettings`가 있는 폴더를 Hub의 Add project from disk로 엽니다. 프로젝트 초기 가져오기를 기다립니다.
 3. `Assets/Scenes/FirstShrine.unity`를 열고 Play를 누르면 C#에서 Unity 씬 UI를 구성합니다. 리소스 확인은 상단 **첫신당 → 풀이 자료 검사**.
-4. **첫신당 → Android 테스트 APK 빌드**를 누릅니다. 플랫폼 전환을 요구하면 Build Profiles에서 Android를 활성화한 다음 다시 누르세요. 출력: `Build/FirstShrine-Unity-0.2.2.apk`. 테스트 서명·ARM64·Android 8.0 이상 설정입니다. 이전 앱과 별도 설치 ID `kr.firstshrine.unity`.
+4. **첫신당 → Android 테스트 APK 빌드**를 누릅니다. 플랫폼 전환을 요구하면 Build Profiles에서 Android를 활성화한 다음 다시 누르세요. 출력: `Build/FirstShrine-Unity-0.3.0.apk`. 테스트 서명·ARM64·Android 8.0 이상 설정입니다. 이전 앱과 별도 설치 ID `kr.firstshrine.unity`.
 5. Linux/macOS 또는 Bash + PC에서 `UNITY_EDITOR="/path/to/Unity" ./Build-Android.sh`. Windows는 위 에디터 메뉴를 사용하거나 아래 Codex 지시문으로 에디터를 실행합니다.
 6. 빌드 후 `apksigner verify --verbose`로 검증하고 Android 실기기에서 설치·테스트합니다. Play 스토어 배포는 테스트 APK와 별도로 출시 서명·AAB·대상 수준 검증이 필요합니다.
 
@@ -20,6 +20,7 @@
 4. 빌드를 실행하고 Build History에서 성공한 빌드의 APK 또는 APK가 들어 있는 아티팩트를 다운로드합니다.
 
 ## 게임과 콘텐츠
+- 달빛 군도 지도에서 전각을 누르면 길잡이 등불이 이동합니다. 사주 성단에서 생년월일을 입력하고 상생 순서로 세 별을 밝히면 그날의 오행 인장이 서고에 기록됩니다. 의식은 건너뛸 수 있고 운세는 두루마리의 다섯 장을 넘겨 읽습니다.
 - 오늘: 한국 시간 기준 주제 선택 → 달·등불·연꽃 중 한 장 열기 → 효과음·풀이·오늘 할 일 → 하루 첫 패에 등불 기록. 10개 주제, 120편.
 - 사주: 생년월일 8자리 입력 → 일주 계산 → 천간·지지, 음양오행과 상생·상극 해설 → 60개 일주 본문과 관련 일간 40편. 양력은 1900~2050을 파싱하되 미래 출생일은 차단합니다. 음력은 테스트 자료가 있는 2025~2026년만 제공하고 윤달을 선택합니다. 년주·월주·시주·출생시각 경계는 구현하지 않았습니다. 해당 역법 표본은 검산용이며 출시 전 별도 역법 대조가 필요합니다.
 - 관상: 36편의 옛 용어 및 가상 인물 해석. 실제 얼굴 평가·촬영·업로드 없음. 해온은 창작 가상 캐릭터입니다.

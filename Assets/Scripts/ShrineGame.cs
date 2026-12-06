@@ -6,11 +6,11 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 namespace FirstShrine {
- public sealed class ShrineGame : MonoBehaviour {
+ public sealed partial class ShrineGame : MonoBehaviour {
   static Color C(uint c){return new Color32((byte)(c>>16),(byte)(c>>8),(byte)c,255);}
   static readonly Color Ink=C(0x0b131b), Slate=C(0x162732), Jade=C(0x24463e), Gold=C(0xf0cb8d),
    Sand=C(0xffefd4), Muted=C(0xbfc4bc), Mist=C(0x8eac9d), Line=C(0x665440), Plum=C(0x382934);
-  static readonly string[] Tabs={"신당","오늘","사주","관상","수첩"};
+  static readonly string[] Tabs={"군도","정자","성단","화랑","서고"};
 
   Archive archive;
   Font regular,bold;
@@ -69,11 +69,13 @@ namespace FirstShrine {
    var bg=Box(transform,"밤 하늘"); Stretch(bg);
    var backing=bg.gameObject.AddComponent<RawImage>();backing.texture=Resources.Load<Texture2D>("Art/Night");backing.raycastTarget=false;
    FitArt(backing,false);
+   var sky=Box(transform,"신당 반딧불");Stretch(sky);
+   lights=sky.gameObject.AddComponent<ShrineLights>();lights.raycastTarget=false;lights.moving=!reduced;
    safe=Box(transform,"안전 영역");
    var bar=Box(safe,"신당 제목");bar.anchorMin=new Vector2(0,1);bar.anchorMax=Vector2.one;bar.pivot=new Vector2(.5f,1);
    bar.sizeDelta=new Vector2(0,106); bar.anchoredPosition=Vector2.zero; Fill(bar,C(0x111e27),false);
    var brand=Box(bar,"첫신당 브랜드");Anchor(brand,0,0,.7f,1,32,9,-10,-6);
-   TextAt(brand,"첫신당   /   달빛 신당",32,Gold,true,TextAnchor.MiddleLeft);
+   journeyHud=TextAt(brand,"",30,Gold,true,TextAnchor.MiddleLeft); UpdateHud();
    var settings=Box(bar,"설정 버튼");Anchor(settings,.70f,0,1,1,2,16,-24,-16);
    var settingsBg=Fill(settings,Slate);
    Hook(settings,settingsBg,()=>Push(Settings));TextAt(settings,"소리·설정",26,Sand,true,TextAnchor.MiddleCenter);
@@ -83,6 +85,7 @@ namespace FirstShrine {
    scroller.viewport=view;
    nav=Box(safe,"하단 퀘스트 탭");nav.anchorMin=Vector2.zero;nav.anchorMax=new Vector2(1,0);nav.pivot=new Vector2(.5f,0);nav.sizeDelta=new Vector2(0,108);
    Fill(nav,C(0x121f28),false);
+   sky.SetAsLastSibling();
    ApplySafe();
   }
   void ApplySafe(){
@@ -138,25 +141,13 @@ namespace FirstShrine {
     var button=Button(row,Tabs[i],()=>{sound.Tap();Root(n);},78,active?Jade:Slate,active?Gold:Muted,27);
     button.GetComponent<LayoutElement>().flexibleWidth=1;
    }
-   current?.Invoke(); Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate(main);Canvas.ForceUpdateCanvases();
+   current?.Invoke();
+   if(!reduced && stopVoice)StartCoroutine(RevealMotion(main.gameObject.AddComponent<CanvasGroup>(),chapterToken));
+   Canvas.ForceUpdateCanvases();LayoutRebuilder.ForceRebuildLayoutImmediate(main);Canvas.ForceUpdateCanvases();
    scroller.velocity=Vector2.zero;scroller.verticalNormalizedPosition=Mathf.Clamp01(y);
   }
   void Home(){
-   var today=Almanac.Today;
-   var has=PlayerPrefs.GetString("last-lantern","")==Almanac.Key(today);
-   Hero(main,"Haeon","첫신당","달빛 신당","생년월일을 입력해 나의 사주 일주를 살펴보세요.",350);
-   Button(main,"생년월일로 오늘의 운세 보기  ›",()=>{sound.Tap();Root(2);},84,Gold,Ink,33);
-   var quest=Panel(main,Jade);
-   Label(quest,"오늘의 퀘스트   ·   "+Almanac.Key(today)+" KST",25,Gold,true);
-   Label(quest,"오늘의 운 한 장을 열어요",39,Sand,true);
-   Label(quest,has?"오늘의 등불을 밝혔어요. 다른 주제도 만나보세요.":"패를 한 장 고르면 해온의 풀이와 오늘 해볼 일이 열려요.",29,Sand);
-   Button(quest,has?"오늘의 운 다시 보기  ›":"오늘의 운 패 고르기  ›",()=>{sound.Tap();Root(1);},76,Gold,Ink,32);
-   Label(main,"신당의 세 갈래 길",33,Gold,true);
-   var pair=Row(main);
-   Route(pair,"관","관상 이야기","가상 초상으로 옛 관상 읽기",()=>Root(3),Plum);
-   Route(pair,"절","절기의 길","스물네 절기의 기록",()=>Push(()=>Library(4,0)),Jade);
-   Route(Row(main),"록","풀이 도감","280편을 모두 열어보기",()=>Push(()=>Library(0,0)),Slate);
-   Label(main,"무료 · 광고 없음 · 생년월일은 저장하지 않아요.",24,Muted);
+   MapRoom();
   }
   void Today(){
    Heading("첫신당","오늘의 운세","태어난 날과 오늘의 일진으로 총운과 분야별 운세를 살펴보세요.");
@@ -214,7 +205,7 @@ namespace FirstShrine {
    },65,Slate,Mist,26);
    leapText=leapButton.GetComponentInChildren<Text>();
    var error=Label(p,"생년월일은 기기에 저장하지 않아요.",24,Mist);
-   Button(p,"오늘의 운세 열기  ›",()=>{
+   Button(p,"오행 성단에 입장  ›",()=>{
     DateTime solar;
     if(!(lunar?Almanac.TryLunar(archive,DateKey(date.text),leap,out solar):Almanac.Parse(DateKey(date.text),out solar))){
      error.text=lunar?"지원 범위 밖이거나 없는 음력 날짜예요.":"생년월일 8자리와 실제 날짜인지 확인해 주세요.";return;
@@ -223,7 +214,7 @@ namespace FirstShrine {
     var card=archive.cards.FirstOrDefault(x=>x.kind=="day_pillar"&&x.ganzhi_index==Almanac.Index(solar));
     if(card==null){error.text="이 날짜에 해당하는 풀이가 없어요.";return;}
     var day=Almanac.Today;
-    Push(()=>PersonalFortune(solar,day,card));
+    BeginRitual(solar,day,card);
    },82,Gold,Ink,32);
    Label(main,"이 버전은 일주만 풀이합니다. 년주·월주·시주 및 자시 경계는 계산하지 않아요.",26,Muted);
    Button(main,"60개 일주 둘러보기",()=>Push(()=>Library(2,0)),69,Jade,Sand,28);
@@ -236,25 +227,48 @@ namespace FirstShrine {
    var dayIndex=Almanac.Index(day);
    Label(main,$"나의 일주 {pillar.symbolic_ko} · 오늘의 일진 {"갑을병정무기경신임계"[dayIndex%10]}{"자축인묘진사오미신유술해"[dayIndex%12]}",26,Mist);
    var labels=new[]{"총운","금전·재물운","직장·학업운","대인·애정운","건강운"};
-   for(int i=0;i<labels.Length;i++){
-    var section=Panel(main,i==0?Jade:Slate);
-    Label(section,labels[i],30,Gold,true);
-    Label(section,reading[i+1],33,Sand);
-   }
+   var page=Panel(main,Jade);
+   var caption=Label(page,labels[0],32,Gold,true);
+   var passage=Label(page,reading[1],34,Sand);
+   var pageNumber=Label(page,"두루마리 1 / 5",24,Mist);
+   int leaf=0;
+   Action<int> turn=offset=>{
+    leaf=Almanac.Mod(leaf+offset,labels.Length);
+    caption.text=labels[leaf];passage.text=reading[leaf+1];
+    pageNumber.text=$"두루마리 {leaf+1} / 5";sound.Tap();
+    if(!reduced)StartCoroutine(RevealMotion(page.GetComponent<CanvasGroup>()??page.gameObject.AddComponent<CanvasGroup>(),chapterToken));
+   };
+   var ends=Row(main);
+   Button(ends,"‹ 이전 장",()=>turn(-1),70,Slate,Sand,28);
+   Button(ends,"다음 장 ›",()=>turn(1),70,Jade,Gold,28);
    var lucky=Almanac.Mod(dayIndex+pillar.ganzhi_index+1,9)+1;
    Label(main,$"오늘의 행운 포인트\n{reading[6]}  /  숫자 {lucky}, {(lucky+3)%9+1}",30,Gold,true);
    Button(main,"내 일주 자세히 보기  ›",()=>Open(pillar,false,Almanac.Key(birth)),78,Jade,Sand,30);
    Label(main,"띠는 음력 설 기준입니다. 운세는 일간의 오행 관계를 바탕으로 구성한 창작 풀이입니다.",24,Muted);
   }
   void Portraits(){
-   Hero(main,"Portrait","CHAPTER 03  /  PORTRAIT","관상의 방","인물의 표정과 장면을 보고 옛 관상 이야기를 읽어요.",358);
-   Label(main,"가상 초상 전시예요. 내 얼굴을 찍거나 분석하지 않아요.",28,Muted);
-   foreach(var r in archive.cards.Where(x=>x.kind=="portrait_motif").Take(3))
-    Button(main,r.title_ko+"  ›",()=>Open(r),78,Slate,Sand,30);
+   Label(main,"초상 화랑",44,Gold,true);
+   Label(main,"그림에 걸린 세 봉인을 눌러 오늘 전시된 이야기를 발견하세요.",28,Sand);
+   var exhibit=Stage("초상 전시",Mathf.Min(viewportWidth*.8f,480));
+   var frame=Box(exhibit,"초상화"); Stretch(frame);
+   var picture=frame.gameObject.AddComponent<RawImage>();
+   picture.texture=Resources.Load<Texture2D>("Art/Portrait");picture.raycastTarget=false;
+   FitArt(picture,!reduced);
+   var works=archive.cards.Where(x=>x.kind=="portrait_motif").ToArray();
+   int offset=Almanac.Mod((Almanac.Today-new DateTime(2026,1,1)).Days*3,works.Length);
+   for(int i=0;i<3;i++){
+    var entry=works[(offset+i)%works.Length];
+    bool discovered=read.Contains(entry.card_id);
+    var seal=Box(exhibit,entry.title_ko);
+    Place(seal,new Vector2(.2f+i*.30f,i==1?.69f:.29f),96,74);
+    Hook(seal,Fill(seal,discovered?Jade:Plum),()=>Open(entry));
+    TextAt(seal,discovered?"열림":"봉인",26,Gold,true,TextAnchor.MiddleCenter);
+   }
    Button(main,"관상 풀이 36편 보기",()=>Push(()=>Library(3,0)),79,Gold,Ink,31);
   }
   void Notebook(){
    Heading("COLLECTION  /  나의 기록","신당 수첩","열어본 풀이와 마음에 담은 패를 기기에만 남겨요.");
+   SealShelf();
    var count=Panel(main,Jade);
    Label(count,"수집한 패",27,Gold,true);
    Label(count,read.Count+"  /  "+archive.cards.Length,48,Sand,true);
@@ -329,7 +343,7 @@ namespace FirstShrine {
     }
    }
    Label(main,"전통 문화와 마음 돌아보기를 위한 창작 풀이입니다. 중요한 결정의 근거로 쓰지 마세요.",24,Muted);
-   if(!reduced)StartCoroutine(RevealMotion(main.GetComponent<CanvasGroup>()??main.gameObject.AddComponent<CanvasGroup>(),chapterToken));
+
   }
   void ShowDayPillar(Reading reading){
    var panel=Panel(main,Jade);
@@ -350,7 +364,7 @@ namespace FirstShrine {
    Heading("SETTINGS  /  FREE OFFLINE","소리와 화면","광고·가입·결제 없이 이용하는 무료 앱입니다.");
    Button b=null; b=Button(main,"효과음  "+(sound.Effects?"켜짐":"꺼짐"),()=>{sound.ToggleEffects();b.GetComponentInChildren<Text>().text="효과음  "+(sound.Effects?"켜짐":"꺼짐");},76,Slate,Sand,31);
    Button m=null;m=Button(main,"밤의 배경음  "+(sound.Music?"켜짐":"꺼짐"),()=>{sound.ToggleMusic();m.GetComponentInChildren<Text>().text="밤의 배경음  "+(sound.Music?"켜짐":"꺼짐");},76,Jade,Sand,31);
-   Button a=null;a=Button(main,"움직임 줄이기  "+(reduced?"켜짐":"꺼짐"),()=>{reduced=!reduced;PlayerPrefs.SetInt("reduced",reduced?1:0);PlayerPrefs.Save();a.GetComponentInChildren<Text>().text="움직임 줄이기  "+(reduced?"켜짐":"꺼짐");},76,Slate,Sand,31);
+   Button a=null;a=Button(main,"움직임 줄이기  "+(reduced?"켜짐":"꺼짐"),()=>{reduced=!reduced;lights.moving=!reduced;PlayerPrefs.SetInt("reduced",reduced?1:0);PlayerPrefs.Save();a.GetComponentInChildren<Text>().text="움직임 줄이기  "+(reduced?"켜짐":"꺼짐");},76,Slate,Sand,31);
    var p=Panel(main,Plum);
    Label(p,"한국어 낭독이 나오지 않을 때",31,Gold,true);
    Label(p,"휴대전화의 텍스트 음성 변환 설정에서 한국어 음성을 설치해 주세요. 배경음과 효과음은 앱에 따로 들어 있어 음성 설정 없이 들을 수 있어요.",28,Sand);
@@ -359,8 +373,7 @@ namespace FirstShrine {
   void Persist(string key,HashSet<string> values){PlayerPrefs.SetString(key,string.Join("|",values.OrderBy(x=>x)));PlayerPrefs.Save();}
   void Heading(string kicker,string title,string desc){
    if(history.Count>0)Button(main,"‹ 돌아가기",Back,61,Slate,Muted,27);
-   Label(main,kicker,24,Gold,true);
-   Label(main,title,46,Sand,true);
+   Hero(main,RoomArt[tab],tab==0?"달빛 군도":Places[tab-1],title,"",220);
    if(!string.IsNullOrEmpty(desc))Label(main,desc,30,Muted);
   }
   RectTransform Box(Transform parent,string label){
@@ -402,7 +415,10 @@ namespace FirstShrine {
    h.childForceExpandHeight=false;h.childForceExpandWidth=true;return r;
   }
   Button Hook(RectTransform rt,Image a,Action action){
-   var b=rt.gameObject.AddComponent<Button>();b.targetGraphic=a;a.raycastTarget=true;b.onClick.AddListener(()=>action());
+   var b=rt.gameObject.AddComponent<Button>();b.targetGraphic=a;a.raycastTarget=true;b.onClick.AddListener(()=>{
+    if(!reduced && lights!=null)lights.Burst(rt.TransformPoint(rt.rect.center));
+    action();
+   });
    var c=ColorBlock.defaultColorBlock;c.normalColor=Color.white;c.highlightedColor=C(0xfff2d4);c.pressedColor=C(0xc4bbac);
    c.selectedColor=Color.white;c.disabledColor=C(0x737778);c.fadeDuration=.11f;b.colors=c;
    var n=b.navigation;n.mode=Navigation.Mode.None;b.navigation=n;return b;
@@ -412,12 +428,6 @@ namespace FirstShrine {
    var le=r.gameObject.AddComponent<LayoutElement>();le.minHeight=h;le.preferredHeight=h;le.minWidth=0;
    var b=Hook(r,a,action);var caption=TextAt(r,title,px,text,true,TextAnchor.MiddleCenter);
    caption.resizeTextForBestFit=true;caption.resizeTextMinSize=Mathf.Min(20,px);caption.resizeTextMaxSize=px;return b;
-  }
-  void Route(RectTransform row,string glyph,string title,string desc,Action action,Color color){
-   var p=Panel(row,color);
-   p.gameObject.AddComponent<LayoutElement>().flexibleWidth=1;
-   Label(p,glyph,38,Gold,true);Label(p,title,32,Sand,true);Label(p,desc,25,Muted);
-   Button(p,"입장  ›",()=>{sound.Tap();action();},68,Ink,Gold,27);
   }
   void Hero(RectTransform parent,string asset,string kicker,string title,string sub,int height){
    var p=Box(parent,"해온 삽화");Fill(p,Jade);

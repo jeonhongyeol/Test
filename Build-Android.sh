@@ -7,7 +7,7 @@ if [[ -z "$UNITY_EDITOR" || ! -x "$UNITY_EDITOR" ]]; then
   exit 2
 fi
 mkdir -p Build
-rm -f Build/FirstShrine-Unity-0.2.2.apk
+rm -f Build/FirstShrine-Unity-0.3.0.apk
 "$UNITY_EDITOR" -batchmode -nographics -quit -buildTarget Android -projectPath "$PWD" -executeMethod FirstShrine.ShrineBuild.BuildAndroid -logFile "$PWD/Build/editor-build.log"
-test -s Build/FirstShrine-Unity-0.2.2.apk
-python3 Tests/verify_apk.py Build/FirstShrine-Unity-0.2.2.apk
+test -s Build/FirstShrine-Unity-0.3.0.apk
+python3 Tests/verify_apk.py Build/FirstShrine-Unity-0.3.0.apk
