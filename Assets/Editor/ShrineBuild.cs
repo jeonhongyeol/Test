@@ -36,10 +36,7 @@ namespace FirstShrine {
 #endif
 
   internal static void ConfigureAndroidPlayer(){
-   var icon=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Branding/FirstShrine.png");
-   if(icon==null)throw new BuildFailedException("첫신당 Android 아이콘 누락");
-   SetAndroidIcons(AndroidPlatformIconKind.Legacy,icon);
-   SetAndroidIcons(AndroidPlatformIconKind.Round,icon);
+   ConfigureLauncherIcon();
    PlayerSettings.productName="첫신당";
    PlayerSettings.companyName="First Shrine";
    PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"kr.firstshrine.unity");
@@ -54,10 +51,19 @@ namespace FirstShrine {
    PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);
    PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3});
   }
-  static void SetAndroidIcons(PlatformIconKind kind,Texture2D texture){
-   var icons=PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android,kind);
-   foreach(var icon in icons)icon.SetTexture(texture);
-   PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android,kind,icons);
+  static void ConfigureLauncherIcon(){
+   var background=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Branding/FirstShrineBackground.png");
+   var foreground=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Branding/FirstShrineForeground.png");
+   if(background==null || foreground==null)
+    throw new BuildFailedException("첫신당 Android 아이콘 레이어 누락");
+   var target=NamedBuildTarget.Android;
+   var kind=AndroidPlatformIconKind.Adaptive;
+   var icons=PlayerSettings.GetPlatformIcons(target,kind);
+   foreach(var icon in icons){
+    icon.SetTexture(background,0);
+    icon.SetTexture(foreground,1);
+   }
+   PlayerSettings.SetPlatformIcons(target,kind,icons);
   }
 
   [MenuItem("첫신당/풀이 자료 검사")]
