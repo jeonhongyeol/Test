@@ -143,7 +143,8 @@ namespace FirstShrine {
   void Home(){
    var today=Almanac.Today;
    var has=PlayerPrefs.GetString("last-lantern","")==Almanac.Key(today);
-   Hero(main,"Haeon","CHAPTER 01     /     첫신당","달빛 신당","해온과 함께 오늘의 패를 열어보세요.",415);
+   Hero(main,"Haeon","첫신당","달빛 신당","생년월일을 입력해 나의 사주 일주를 살펴보세요.",350);
+   Button(main,"생년월일로 사주 풀이 보기  ›",()=>{sound.Tap();Root(2);},84,Gold,Ink,33);
    var quest=Panel(main,Jade);
    Label(quest,"오늘의 퀘스트   ·   "+Almanac.Key(today)+" KST",25,Gold,true);
    Label(quest,"오늘의 운 한 장을 열어요",39,Sand,true);
@@ -151,11 +152,9 @@ namespace FirstShrine {
    Button(quest,has?"오늘의 운 다시 보기  ›":"오늘의 운 패 고르기  ›",()=>{sound.Tap();Root(1);},76,Gold,Ink,32);
    Label(main,"신당의 세 갈래 길",33,Gold,true);
    var pair=Row(main);
-   Route(pair,"사","사주 풀이","생년월일로 나의 일주 찾기",()=>Root(2),Slate);
    Route(pair,"관","관상 이야기","가상 초상으로 옛 관상 읽기",()=>Root(3),Plum);
-   var pair2=Row(main);
-   Route(pair2,"절","절기의 길","스물네 절기의 기록",()=>Push(()=>Library(4,0)),Jade);
-   Route(pair2,"록","풀이 도감","280편을 모두 열어보기",()=>Push(()=>Library(0,0)),Slate);
+   Route(pair,"절","절기의 길","스물네 절기의 기록",()=>Push(()=>Library(4,0)),Jade);
+   Route(Row(main),"록","풀이 도감","280편을 모두 열어보기",()=>Push(()=>Library(0,0)),Slate);
    Label(main,"무료 · 광고 없음 · 생년월일은 저장하지 않아요.",24,Muted);
   }
   void Today(){
@@ -284,6 +283,7 @@ namespace FirstShrine {
    string title=r.kind=="day_pillar"?"사주  /  일주":r.kind=="portrait_motif"?"관상의 방":r.kind=="today_reading"?"오늘의 운":r.kind=="stem_topic"?"사주  /  일간":"절기의 길";
    string picture=r.kind=="portrait_motif"?"Portrait":r.kind=="solar_term_card"?"Season":"Reading";
    Heading("THE READING  /  "+title,r.title_ko,date!=null?"양력 "+date+"  ·  일주 "+r.symbolic_ko+" "+r.symbolic_hanja:null);
+   if(r.kind=="day_pillar")ShowDayPillar(r);
    if(first){var win=Panel(main,Jade);Label(win,"◇   오늘의 등불을 밝혔어요",30,Gold,true);}
    Hero(main,picture,"해온   /   가상 인물",r.topic_label??title,"",244);
    var voiceRow=Row(main);
@@ -309,6 +309,14 @@ namespace FirstShrine {
    }
    Label(main,"전통 문화와 마음 돌아보기를 위한 창작 풀이입니다. 중요한 결정의 근거로 쓰지 마세요.",24,Muted);
    if(!reduced)StartCoroutine(RevealMotion(main.GetComponent<CanvasGroup>()??main.gameObject.AddComponent<CanvasGroup>(),chapterToken));
+  }
+  void ShowDayPillar(Reading reading){
+   var panel=Panel(main,Jade);
+   Label(panel,"일주의 음양오행",30,Gold,true);
+   string polarity=reading.ganzhi_index%2==0?"양":"음";
+   Label(panel,"천간 "+reading.stem_ko+" · "+polarity+reading.stem_element_ko+
+    "   /   지지 "+reading.branch_ko+" · "+polarity+reading.branch_element_ko,29,Sand);
+   Label(panel,Almanac.DescribeDayPillar(reading),30,Sand);
   }
   IEnumerator RevealMotion(CanvasGroup group,int token){
    for(float t=0;t<.33f;t+=Time.unscaledDeltaTime){

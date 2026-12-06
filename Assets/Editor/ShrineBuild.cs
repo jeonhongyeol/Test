@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
+using UnityEditor.Android;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 namespace FirstShrine {
@@ -12,16 +13,14 @@ namespace FirstShrine {
   public static void BuildAndroid(){
    if(!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android,BuildTarget.Android))
     throw new BuildFailedException("Unity Hub에서 Android Build Support, SDK & NDK, OpenJDK를 추가하세요.");
-   ValidateData();
    if(EditorUserBuildSettings.activeBuildTarget!=BuildTarget.Android &&
       !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android,BuildTarget.Android))
     throw new BuildFailedException("활성 플랫폼을 Android로 선택하고 다시 빌드하세요.");
-   ConfigureAndroidPlayer();
    PlayerSettings.Android.useCustomKeystore=false;
    EditorUserBuildSettings.buildAppBundle=false;
    EditorUserBuildSettings.exportAsGoogleAndroidProject=false;
    EditorUserBuildSettings.development=false;
-   var apk=Path.GetFullPath("Build/FirstShrine-Unity-0.2.0.apk");
+   var apk=Path.GetFullPath("Build/FirstShrine-Unity-0.2.1.apk");
    Directory.CreateDirectory(Path.GetDirectoryName(apk));
    var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
     scenes=new[]{Scene},target=BuildTarget.Android,locationPathName=apk,options=BuildOptions.StrictMode
@@ -36,11 +35,15 @@ namespace FirstShrine {
   }
 #endif
 
-  static void ConfigureAndroidPlayer(){
+  internal static void ConfigureAndroidPlayer(){
+   var icon=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Branding/FirstShrine.png");
+   if(icon==null)throw new BuildFailedException("첫신당 Android 아이콘 누락");
+   SetAndroidIcons(AndroidPlatformIconKind.Legacy,icon);
+   SetAndroidIcons(AndroidPlatformIconKind.Round,icon);
    PlayerSettings.productName="첫신당";
    PlayerSettings.companyName="First Shrine";
    PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"kr.firstshrine.unity");
-   PlayerSettings.bundleVersion="0.2.0"; PlayerSettings.Android.bundleVersionCode=2;
+   PlayerSettings.bundleVersion="0.2.1"; PlayerSettings.Android.bundleVersionCode=3;
    PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
    PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
    PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);
@@ -51,6 +54,12 @@ namespace FirstShrine {
    PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);
    PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{UnityEngine.Rendering.GraphicsDeviceType.OpenGLES3});
   }
+  static void SetAndroidIcons(PlatformIconKind kind,Texture2D texture){
+   var icons=PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android,kind);
+   foreach(var icon in icons)icon.SetTexture(texture);
+   PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android,kind,icons);
+  }
+
   [MenuItem("첫신당/풀이 자료 검사")]
   public static void ValidateData(){
    var asset=Resources.Load<TextAsset>("Data/Archive");
@@ -71,6 +80,13 @@ namespace FirstShrine {
    foreach(var cue in new[]{"Tap","Reveal","Seal","Nightfall"})
     if(Resources.Load<AudioClip>("Audio/"+cue)==null)throw new BuildFailedException("소리 누락: "+cue);
    Debug.Log("첫신당 풀이 280편 · 역법 기준 · 효과음 검사 통과");
+  }
+ }
+ public sealed class ShrineAndroidBuildProcessor : BuildPlayerProcessor {
+  public override void PrepareForBuild(BuildPlayerContext context){
+   if(context.BuildPlayerOptions.target!=BuildTarget.Android)return;
+   ShrineBuild.ValidateData();
+   ShrineBuild.ConfigureAndroidPlayer();
   }
  }
 }
