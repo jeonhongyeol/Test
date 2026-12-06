@@ -20,7 +20,7 @@ namespace FirstShrine {
    EditorUserBuildSettings.buildAppBundle=false;
    EditorUserBuildSettings.exportAsGoogleAndroidProject=false;
    EditorUserBuildSettings.development=false;
-   var apk=Path.GetFullPath("Build/FirstShrine-Unity-0.2.1.apk");
+   var apk=Path.GetFullPath("Build/FirstShrine-Unity-0.2.2.apk");
    Directory.CreateDirectory(Path.GetDirectoryName(apk));
    var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
     scenes=new[]{Scene},target=BuildTarget.Android,locationPathName=apk,options=BuildOptions.StrictMode
@@ -43,7 +43,7 @@ namespace FirstShrine {
    PlayerSettings.productName="첫신당";
    PlayerSettings.companyName="First Shrine";
    PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android,"kr.firstshrine.unity");
-   PlayerSettings.bundleVersion="0.2.1"; PlayerSettings.Android.bundleVersionCode=3;
+   PlayerSettings.bundleVersion="0.2.2"; PlayerSettings.Android.bundleVersionCode=4;
    PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
    PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
    PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);

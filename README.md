@@ -1,4 +1,4 @@
-# 첫신당: 달빛 신당 0.2.1 — Unity 프로젝트
+# 첫신당: 달빛 신당 0.2.2 — Unity 프로젝트
 
 무료 2D Unity uGUI 게임형 사주 앱입니다. HTML·WebView·이전 Android 래퍼는 사용하지 않습니다. 300쪽 자료집의 앱용 콘텐츠 280편이 이미 들어 있습니다. 결제·광고·로그인·카메라가 없습니다.
 
@@ -6,7 +6,7 @@
 1. Unity Hub에서 Unity **6000.3.19f1**과 **Android Build Support / Android SDK & NDK Tools / OpenJDK**를 설치하고 사용 가능한 Unity 라이선스를 활성화합니다.
 2. ZIP을 PC에서 풀고 `Assets`·`Packages`·`ProjectSettings`가 있는 폴더를 Hub의 Add project from disk로 엽니다. 프로젝트 초기 가져오기를 기다립니다.
 3. `Assets/Scenes/FirstShrine.unity`를 열고 Play를 누르면 C#에서 Unity 씬 UI를 구성합니다. 리소스 확인은 상단 **첫신당 → 풀이 자료 검사**.
-4. **첫신당 → Android 테스트 APK 빌드**를 누릅니다. 플랫폼 전환을 요구하면 Build Profiles에서 Android를 활성화한 다음 다시 누르세요. 출력: `Build/FirstShrine-Unity-0.2.1.apk`. 테스트 서명·ARM64·Android 8.0 이상 설정입니다. 이전 앱과 별도 설치 ID `kr.firstshrine.unity`.
+4. **첫신당 → Android 테스트 APK 빌드**를 누릅니다. 플랫폼 전환을 요구하면 Build Profiles에서 Android를 활성화한 다음 다시 누르세요. 출력: `Build/FirstShrine-Unity-0.2.2.apk`. 테스트 서명·ARM64·Android 8.0 이상 설정입니다. 이전 앱과 별도 설치 ID `kr.firstshrine.unity`.
 5. Linux/macOS 또는 Bash + PC에서 `UNITY_EDITOR="/path/to/Unity" ./Build-Android.sh`. Windows는 위 에디터 메뉴를 사용하거나 아래 Codex 지시문으로 에디터를 실행합니다.
 6. 빌드 후 `apksigner verify --verbose`로 검증하고 Android 실기기에서 설치·테스트합니다. Play 스토어 배포는 테스트 APK와 별도로 출시 서명·AAB·대상 수준 검증이 필요합니다.
 

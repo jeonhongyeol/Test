@@ -68,6 +68,7 @@ namespace FirstShrine {
    if(FindFirstObjectByType<EventSystem>()==null)new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
    var bg=Box(transform,"밤 하늘"); Stretch(bg);
    var backing=bg.gameObject.AddComponent<RawImage>();backing.texture=Resources.Load<Texture2D>("Art/Night");backing.raycastTarget=false;
+   FitArt(backing,false);
    safe=Box(transform,"안전 영역");
    var bar=Box(safe,"신당 제목");bar.anchorMin=new Vector2(0,1);bar.anchorMax=Vector2.one;bar.pivot=new Vector2(.5f,1);
    bar.sizeDelta=new Vector2(0,106); bar.anchoredPosition=Vector2.zero; Fill(bar,C(0x111e27),false);
@@ -144,7 +145,7 @@ namespace FirstShrine {
    var today=Almanac.Today;
    var has=PlayerPrefs.GetString("last-lantern","")==Almanac.Key(today);
    Hero(main,"Haeon","첫신당","달빛 신당","생년월일을 입력해 나의 사주 일주를 살펴보세요.",350);
-   Button(main,"생년월일로 사주 풀이 보기  ›",()=>{sound.Tap();Root(2);},84,Gold,Ink,33);
+   Button(main,"생년월일로 오늘의 운세 보기  ›",()=>{sound.Tap();Root(2);},84,Gold,Ink,33);
    var quest=Panel(main,Jade);
    Label(quest,"오늘의 퀘스트   ·   "+Almanac.Key(today)+" KST",25,Gold,true);
    Label(quest,"오늘의 운 한 장을 열어요",39,Sand,true);
@@ -158,8 +159,10 @@ namespace FirstShrine {
    Label(main,"무료 · 광고 없음 · 생년월일은 저장하지 않아요.",24,Muted);
   }
   void Today(){
-   Heading("CHAPTER 01  /  DAILY QUEST","오늘의 운","한국 시간 기준 하루에 등불 하나를 밝혀요. 날짜가 바뀌면 새 패가 열립니다.");
+   Heading("첫신당","오늘의 운세","태어난 날과 오늘의 일진으로 총운과 분야별 운세를 살펴보세요.");
+   Button(main,"생년월일로 오늘의 운세 보기  ›",()=>Root(2),84,Gold,Ink,34);
    var options=archive.cards.Where(x=>x.kind=="today_reading").GroupBy(x=>x.topic_id).Select(g=>g.First()).ToArray();
+   Label(main,"오늘의 운 패 뽑기",31,Gold,true);
    Button(main,"전체 주제에서 패 고르기  ›",()=>Push(()=>Draw("", "전체 운")),84,Gold,Ink,34);
    Label(main,"어떤 이야기가 필요해요?",31,Gold,true);
    for(int i=0;i<options.Length;i+=2){
@@ -196,7 +199,7 @@ namespace FirstShrine {
    if(token==chapterToken)Open(reading,true);
   }
   void Saju(){
-   Heading("CHAPTER 02  /  SAJU","나의 사주 일주","생년월일을 넣으면 태어난 날의 간지와 해온의 풀이를 읽을 수 있어요.");
+   Heading("CHAPTER 02  /  SAJU","나의 오늘 운세","생년월일을 입력하면 오늘의 총운과 분야별 운세, 태어난 날의 일주를 볼 수 있어요.");
    var p=Panel(main,Slate);
    Label(p,"날짜 입력",30,Gold,true);
    var mode=Row(p);bool lunar=false,leap=false;
@@ -211,7 +214,7 @@ namespace FirstShrine {
    },65,Slate,Mist,26);
    leapText=leapButton.GetComponentInChildren<Text>();
    var error=Label(p,"생년월일은 기기에 저장하지 않아요.",24,Mist);
-   Button(p,"내 일주 열기  ›",()=>{
+   Button(p,"오늘의 운세 열기  ›",()=>{
     DateTime solar;
     if(!(lunar?Almanac.TryLunar(archive,DateKey(date.text),leap,out solar):Almanac.Parse(DateKey(date.text),out solar))){
      error.text=lunar?"지원 범위 밖이거나 없는 음력 날짜예요.":"생년월일 8자리와 실제 날짜인지 확인해 주세요.";return;
@@ -219,11 +222,29 @@ namespace FirstShrine {
     if(solar>Almanac.Today){error.text="미래 날짜는 생년월일로 입력할 수 없어요.";return;}
     var card=archive.cards.FirstOrDefault(x=>x.kind=="day_pillar"&&x.ganzhi_index==Almanac.Index(solar));
     if(card==null){error.text="이 날짜에 해당하는 풀이가 없어요.";return;}
-    Open(card,false,Almanac.Key(solar));
+    var day=Almanac.Today;
+    Push(()=>PersonalFortune(solar,day,card));
    },82,Gold,Ink,32);
    Label(main,"이 버전은 일주만 풀이합니다. 년주·월주·시주 및 자시 경계는 계산하지 않아요.",26,Muted);
    Button(main,"60개 일주 둘러보기",()=>Push(()=>Library(2,0)),69,Jade,Sand,28);
    Button(main,"40개 일간 주제 보기",()=>Push(()=>Library(5,0)),69,Slate,Sand,28);
+  }
+  void PersonalFortune(DateTime birth,DateTime day,Reading pillar){
+   var reading=DailyFortune.Readings[DailyFortune.Theme(birth,day)];
+   Heading("오늘의 운세",day.ToString("yyyy년 M월 d일"),DailyFortune.Profile(birth));
+   Label(main,reading[0],36,Gold,true);
+   var dayIndex=Almanac.Index(day);
+   Label(main,$"나의 일주 {pillar.symbolic_ko} · 오늘의 일진 {"갑을병정무기경신임계"[dayIndex%10]}{"자축인묘진사오미신유술해"[dayIndex%12]}",26,Mist);
+   var labels=new[]{"총운","금전·재물운","직장·학업운","대인·애정운","건강운"};
+   for(int i=0;i<labels.Length;i++){
+    var section=Panel(main,i==0?Jade:Slate);
+    Label(section,labels[i],30,Gold,true);
+    Label(section,reading[i+1],33,Sand);
+   }
+   var lucky=Almanac.Mod(dayIndex+pillar.ganzhi_index+1,9)+1;
+   Label(main,$"오늘의 행운 포인트\n{reading[6]}  /  숫자 {lucky}, {(lucky+3)%9+1}",30,Gold,true);
+   Button(main,"내 일주 자세히 보기  ›",()=>Open(pillar,false,Almanac.Key(birth)),78,Jade,Sand,30);
+   Label(main,"띠는 음력 설 기준입니다. 운세는 일간의 오행 관계를 바탕으로 구성한 창작 풀이입니다.",24,Muted);
   }
   void Portraits(){
    Hero(main,"Portrait","CHAPTER 03  /  PORTRAIT","관상의 방","인물의 표정과 장면을 보고 옛 관상 이야기를 읽어요.",358);
@@ -404,9 +425,7 @@ namespace FirstShrine {
    var le=p.gameObject.AddComponent<LayoutElement>();le.minHeight=height;le.preferredHeight=height;
    var art=Box(p,"Illustration");Stretch(art);
    var a=art.gameObject.AddComponent<RawImage>();a.texture=Resources.Load<Texture2D>("Art/"+asset);a.raycastTarget=false;
-   if(a.texture!=null){
-    var motion=art.gameObject.AddComponent<IllustrationMotion>();motion.image=a;motion.textureSize=new Vector2(a.texture.width,a.texture.height);motion.activeMotion=!reduced;
-   }
+   FitArt(a,!reduced);
    var ink=Box(p,"삽화 자막");Anchor(ink,0,0,1,0,0,0,0,sub.Length>0?142:106);
    Fill(ink,new Color(.04f,.07f,.09f,.8f),false);
    var l=Box(ink,"Chapter label");Anchor(l,0,1,1,1,20,-46,-14,-9);TextAt(l,kicker,23,Gold,true,TextAnchor.MiddleLeft);
@@ -414,6 +433,13 @@ namespace FirstShrine {
    if(sub.Length>0){
     var d=Box(ink,"Chapter copy");Anchor(d,0,0,1,0,20,10,-13,46);TextAt(d,sub,26,Muted,false,TextAnchor.MiddleLeft);
    }
+  }
+  static void FitArt(RawImage image,bool animate){
+   if(image.texture==null)return;
+   var motion=image.gameObject.AddComponent<IllustrationMotion>();
+   motion.image=image;
+   motion.textureSize=new Vector2(image.texture.width,image.texture.height);
+   motion.activeMotion=animate;
   }
   static string DateKey(string input){
    var value=input.Trim();
